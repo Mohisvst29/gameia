@@ -1,0 +1,92 @@
+You are building the MEMBER LOGIN SYSTEM for the app:
+
+"جمعية إيلا | Ella Jam3eya"
+
+--------------------------------------------------
+AUTHENTICATION LOGIC (IMPORTANT)
+--------------------------------------------------
+
+This app DOES NOT allow open registration.
+
+Members are added ONLY by the admin.
+
+Each member has:
+- name
+- phone number
+- jam3eya_id
+
+Login must work as follows:
+
+1. User enters phone number
+2. System checks Supabase "members" table
+3. If phone exists → allow login
+4. If phone does NOT exist → deny access
+
+No signup page.
+No public registration.
+
+--------------------------------------------------
+LOGIN FLOW
+--------------------------------------------------
+
+Create a login screen with:
+- Phone number input
+- Login button
+
+On submit:
+- Query Supabase:
+  SELECT * FROM members WHERE phone = input_phone LIMIT 1
+
+IF member found:
+- Save member session
+- Set role = "member"
+- Redirect to Member Dashboard
+
+IF not found:
+- Show message:
+  "رقم الجوال غير مسجل في جمعية إيلا، الرجاء التواصل مع المسؤول"
+
+--------------------------------------------------
+MEMBER SESSION
+--------------------------------------------------
+
+After login:
+- Store member_id
+- Store jam3eya_id
+- Store role = member
+- Persist session locally
+
+--------------------------------------------------
+MEMBER DASHBOARD
+--------------------------------------------------
+
+Member can view ONLY:
+
+- Their payment history
+- Their payout month
+- Jam3eya overview
+- Current payment status
+
+Member CANNOT:
+- Edit data
+- Change payout order
+- Confirm payments
+
+--------------------------------------------------
+SUPABASE SECURITY
+--------------------------------------------------
+
+All member queries must be filtered by:
+member_id = logged_member_id
+
+Admin remains full access.
+
+--------------------------------------------------
+IMPORTANT RULE
+--------------------------------------------------
+
+If phone number is not found in members table,
+user must NOT access any part of the app.
+
+--------------------------------------------------
+END.

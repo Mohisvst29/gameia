@@ -1,0 +1,166 @@
+Build a full Jam3eya Management Web Application called:
+
+"جمعية إيلا | Ella Jam3eya"
+
+The app language must be Arabic (RTL) with a clean modern UI.
+
+--------------------------------------------------
+🎯 App Purpose
+--------------------------------------------------
+A smart system to manage monthly savings groups (Jam3eya).
+Used by friends, families, and small groups to organize payments,
+track monthly contributions, and manage payout rotation transparently.
+
+--------------------------------------------------
+🧩 Core Features
+--------------------------------------------------
+
+1. Authentication
+- Admin login
+- Member login
+- Supabase authentication
+
+2. Roles
+- Admin (full control)
+- Member (view only)
+
+3. Dashboard (Home)
+Show cards:
+- Total monthly amount
+- Monthly payment value
+- Number of members
+- Current month
+- Who will receive this month payout
+- Number of unpaid members
+
+4. Jam3eya Management
+- Create Jam3eya
+- Monthly amount (example: 1000 SAR)
+- Number of months
+- Start date
+- Automatic payout schedule
+
+5. Members Management (Admin)
+- Add member
+- Name
+- Phone number
+- Join date
+- Payout order
+- Status (active / inactive)
+
+6. Payments System
+- Monthly payment tracking
+- Status:
+  - Paid
+  - Unpaid
+- Payment date
+- Admin can mark payment manually
+
+7. Payout Schedule
+- Monthly rotation table
+- Highlight:
+  - Paid months (green)
+  - Current month (yellow)
+  - Upcoming months (gray)
+
+8. Transparency System
+- Members can view:
+  - Their payment status
+  - Their payout month
+  - Full schedule (read-only)
+
+9. Notifications (basic)
+- Payment reminder
+- Upcoming payout reminder
+(UI only – backend ready)
+
+10. Reports
+- Monthly report
+- Total collected amount
+- Export-ready structure (future PDF)
+
+--------------------------------------------------
+🎨 UI / UX Requirements
+--------------------------------------------------
+- Modern fintech style
+- Clean dashboard cards
+- Mobile-first design
+- RTL support
+- Soft colors (green / blue)
+- Icons for clarity
+- Simple navigation sidebar
+
+--------------------------------------------------
+🧱 Tech Stack
+--------------------------------------------------
+Frontend:
+- React or Next.js
+- Tailwind CSS
+
+Backend:
+- Supabase
+- PostgreSQL
+- Row Level Security (RLS)
+
+Hosting:
+- Ready for Vercel deployment
+
+--------------------------------------------------
+📁 Database Structure
+--------------------------------------------------
+
+Tables:
+
+users
+- id
+- name
+- phone
+- role (admin / member)
+
+jam3eya
+- id
+- title
+- monthly_amount
+- months
+- start_date
+- admin_id
+
+members
+- id
+- jam3eya_id
+- user_id
+- payout_order
+
+payments
+- id
+- member_id
+- month_number
+- paid (boolean)
+- paid_at
+
+payouts
+- id
+- member_id
+- month_number
+- received (boolean)
+
+--------------------------------------------------
+🔒 Security
+--------------------------------------------------
+- Only admin can edit data
+- Members can view only their own info
+- Full RLS policies in Supabase
+
+--------------------------------------------------
+📌 Extra Notes
+--------------------------------------------------
+- App name must appear everywhere as:
+  "جمعية إيلا"
+- Arabic friendly UI
+- Code should be clean and organized
+- Ready for future mobile app
+- Include clear comments in code
+- Focus on simplicity and trust
+
+--------------------------------------------------
+End of instructions.
