@@ -1,97 +1,123 @@
-import { createClient, SupabaseClient } from "@supabase/supabase-js";
-import { Platform } from "react-native";
+import { getApiUrl } from "./query-client";
 
-const SUPABASE_URL = "https://pqibnnctnotkwkbyvyqp.supabase.co";
+class MockSupabaseQueryBuilder {
+  private table: string;
+  private action: "select" | "insert" | "update" | "delete" = "select";
+  private selectFields: string = "*";
+  private dataToInsertOrUpdate: any = null;
+  private filters: Array<{ type: string; field: string; value: any }> = [];
+  private orderBy: { field: string; ascending: boolean } | null = null;
+  private limitVal: number | null = null;
+  private singleVal: boolean = false;
+  private maybeSingleVal: boolean = false;
 
-let supabaseAnonKey = "";
-
-try {
-  supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || "";
-} catch (e) {
-  console.warn("Could not read EXPO_PUBLIC_SUPABASE_ANON_KEY");
-}
-
-let supabaseClient: SupabaseClient | null = null;
-
-try {
-  if (supabaseAnonKey) {
-    supabaseClient = createClient(SUPABASE_URL, supabaseAnonKey);
+  constructor(table: string) {
+    this.table = table;
   }
-} catch (e) {
-  console.warn("Failed to create Supabase client:", e);
+
+  select(fields = "*") {
+    this.action = "select";
+    this.selectFields = fields;
+    return this;
+  }
+
+  insert(data: any) {
+    this.action = "insert";
+    this.dataToInsertOrUpdate = data;
+    return this;
+  }
+
+  update(data: any) {
+    this.action = "update";
+    this.dataToInsertOrUpdate = data;
+    return this;
+  }
+
+  delete() {
+    this.action = "delete";
+    return this;
+  }
+
+  eq(field: string, value: any) {
+    this.filters.push({ type: "eq", field, value });
+    return this;
+  }
+
+  neq(field: string, value: any) {
+    this.filters.push({ type: "neq", field, value });
+    return this;
+  }
+
+  in(field: string, values: any[]) {
+    this.filters.push({ type: "in", field, value: values });
+    return this;
+  }
+
+  order(field: string, options?: { ascending?: boolean }) {
+    this.orderBy = { field, ascending: options?.ascending !== false };
+    return this;
+  }
+
+  limit(val: number) {
+    this.limitVal = val;
+    return this;
+  }
+
+  single() {
+    this.singleVal = true;
+    return this;
+  }
+
+  maybeSingle() {
+    this.maybeSingleVal = true;
+    return this;
+  }
+
+  // To make the builder a Thenable (Promise-like), so that developers can `await` it directly
+  async then(onfulfilled?: (value: any) => any, onrejected?: (reason: any) => any) {
+    try {
+      let baseUrl = getApiUrl();
+      if (!baseUrl.endsWith("/")) {
+        baseUrl += "/";
+      }
+      
+      const response = await fetch(`${baseUrl}api/db`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          table: this.table,
+          action: this.action,
+          selectFields: this.selectFields,
+          data: this.dataToInsertOrUpdate,
+          filters: this.filters,
+          orderBy: this.orderBy,
+          limit: this.limitVal,
+          single: this.singleVal,
+          maybeSingle: this.maybeSingleVal,
+        }),
+      });
+
+      const result = await response.json();
+      if (onfulfilled) {
+        return onfulfilled(result);
+      }
+      return result;
+    } catch (err: any) {
+      const errResult = { data: null, error: { message: err.message || String(err) } };
+      if (onrejected) {
+        return onrejected(errResult);
+      }
+      return errResult;
+    }
+  }
 }
 
-export const supabase = supabaseClient || createClient(SUPABASE_URL, "placeholder");
-
-export const isSupabaseConfigured = (): boolean => {
-  return !!supabaseAnonKey && supabaseAnonKey.length > 10;
+export const supabase = {
+  from: (table: string) => {
+    return new MockSupabaseQueryBuilder(table);
+  },
 };
 
-export type Database = {
-  public: {
-    Tables: {
-      jam3eyas: {
-        Row: {
-          id: string;
-          title: string;
-          monthly_amount: number;
-          total_months: number;
-          start_date: string;
-          created_at: string;
-        };
-        Insert: Omit<Database["public"]["Tables"]["jam3eyas"]["Row"], "id" | "created_at">;
-        Update: Partial<Database["public"]["Tables"]["jam3eyas"]["Insert"]>;
-      };
-      members: {
-        Row: {
-          id: string;
-          jam3eya_id: string;
-          name: string;
-          phone: string;
-          payout_order: number;
-          shares: number;
-          profile_image: string | null;
-          status: "active" | "inactive";
-          join_date: string;
-        };
-        Insert: Omit<Database["public"]["Tables"]["members"]["Row"], "id" | "join_date">;
-        Update: Partial<Database["public"]["Tables"]["members"]["Insert"]>;
-      };
-      payments: {
-        Row: {
-          id: string;
-          jam3eya_id: string;
-          member_id: string;
-          month_number: number;
-          paid: boolean;
-          paid_at: string | null;
-        };
-        Insert: Omit<Database["public"]["Tables"]["payments"]["Row"], "id">;
-        Update: Partial<Database["public"]["Tables"]["payments"]["Insert"]>;
-      };
-      payouts: {
-        Row: {
-          id: string;
-          jam3eya_id: string;
-          member_id: string;
-          month_number: number;
-          received: boolean;
-          received_at: string | null;
-        };
-        Insert: Omit<Database["public"]["Tables"]["payouts"]["Row"], "id">;
-        Update: Partial<Database["public"]["Tables"]["payouts"]["Insert"]>;
-      };
-      user_profiles: {
-        Row: {
-          id: string;
-          user_key: string;
-          profile_image: string | null;
-          display_name: string | null;
-          updated_at: string;
-        };
-        Insert: Omit<Database["public"]["Tables"]["user_profiles"]["Row"], "id" | "updated_at">;
-        Update: Partial<Database["public"]["Tables"]["user_profiles"]["Insert"]>;
-      };
-    };
-  };
+export const isSupabaseConfigured = (): boolean => {
+  return true; // Always return true to use our MongoDB backend proxy instead of local storage
 };

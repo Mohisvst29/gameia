@@ -1,6 +1,7 @@
 import express from "express";
 import type { Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
+import { connectToDatabase } from "./db";
 import * as fs from "fs";
 import * as path from "path";
 
@@ -237,6 +238,9 @@ function setupErrorHandler(app: express.Application) {
 
   configureExpoAndLanding(app);
 
+  // Initialize MongoDB connection
+  await connectToDatabase();
+
   const server = await registerRoutes(app);
 
   setupErrorHandler(app);
@@ -246,7 +250,7 @@ function setupErrorHandler(app: express.Application) {
     {
       port,
       host: "0.0.0.0",
-      reusePort: true,
+      reusePort: false,
     },
     () => {
       log(`express server serving on port ${port}`);
