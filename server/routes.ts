@@ -88,7 +88,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
         if (single) {
           if (rows.length === 0) {
-            return res.status(404).json({ data: null, error: { message: "No rows found" } });
+            return res.json({ data: null, error: { message: "No rows found", code: "PGRST116" } });
           }
           return res.json({ data: rows[0], error: null });
         }
