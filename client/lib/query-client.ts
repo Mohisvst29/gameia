@@ -5,6 +5,12 @@ import { QueryClient, QueryFunction } from "@tanstack/react-query";
  * @returns {string} The API base URL
  */
 export function getApiUrl(): string {
+  // If running in browser (web build on Vercel/localhost), use the current origin
+  if (typeof window !== "undefined" && window?.location?.origin) {
+    let origin = window.location.origin;
+    return origin.endsWith("/") ? origin : `${origin}/`;
+  }
+
   let host = process.env.EXPO_PUBLIC_DOMAIN;
 
   if (!host) {
