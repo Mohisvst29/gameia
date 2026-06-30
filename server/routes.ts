@@ -3,16 +3,7 @@ import { createServer, type Server } from "node:http";
 import { getDb } from "./db";
 import { randomUUID } from "crypto";
 
-const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL || "https://pqibnnctnotkwkbyvyqp.supabase.co";
-const SUPABASE_KEY = process.env.SUPABASE_ANON_KEY || process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || "";
-
-async function runMigrations() {
-  // SQL migration is a no-op when using MongoDB
-  return;
-}
-
 export async function registerRoutes(app: Express): Promise<Server> {
-  runMigrations();
 
   app.get("/api/health", (_req, res) => {
     res.json({ status: "ok" });
