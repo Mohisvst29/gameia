@@ -17,8 +17,8 @@ export async function connectToDatabase(): Promise<Db> {
     client = new MongoClient(uri);
     await client.connect();
     // Use 'gameia' as database name explicitly
-    db = client.db("gameia");
-    console.log("Successfully connected to MongoDB database: gameia");
+    db = client.db("jam3eya");
+    console.log("Successfully connected to MongoDB database: jam3eya");
     return db;
   } catch (error) {
     console.error("Failed to connect to MongoDB:", error);
